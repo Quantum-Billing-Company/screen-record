@@ -10,6 +10,18 @@ floating windows, the Quick Settings tile and the screens.
 Recordings stay on the phone (Movies/QuantumRecorder, screenshots and GIFs in
 Pictures/QuantumRecorder). Nothing is uploaded.
 
+## Screenshots
+
+Taken by CI on an Android 13 emulator (`docs/screenshots/`, all screens in English and Arabic).
+
+| Home | Countdown | Recording | Floating button | Drawing |
+|---|---|---|---|---|
+| ![](docs/screenshots/en-01-home.png) | ![](docs/screenshots/en-02-countdown.png) | ![](docs/screenshots/en-03-recording.png) | ![](docs/screenshots/en-04-bubble.png) | ![](docs/screenshots/en-08-drawing.png) |
+
+| Library | Editor | Settings | About | العربية |
+|---|---|---|---|---|
+| ![](docs/screenshots/en-09-library.png) | ![](docs/screenshots/en-10-editor.png) | ![](docs/screenshots/en-05-settings.png) | ![](docs/screenshots/en-07-about.png) | ![](docs/screenshots/ar-01-home.png) |
+
 ## Features
 
 **Recording**

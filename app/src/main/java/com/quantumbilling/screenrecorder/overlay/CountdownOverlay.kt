@@ -55,7 +55,7 @@ class CountdownOverlay(private val ctx: Context, private val onSkip: () -> Unit,
             })
         }
         val frame = FrameLayout(ctx).apply {
-            setBackgroundColor(0x99000000.toInt())
+            setBackgroundColor(0xCC000000.toInt())
             addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             setOnClickListener { onSkip() }
         }
