@@ -55,6 +55,7 @@ class CaptureRequestActivity : ComponentActivity() {
 
     private fun handle(intent: Intent?, fresh: Boolean) {
         action = intent?.action ?: Actions.RECORD
+        android.util.Log.i("QRecCapture", "action $action busy=${RecorderState.isBusy} fresh=$fresh")
         fromApp = intent?.getBooleanExtra(Actions.EXTRA_FROM_APP, false) ?: false
         when (action) {
             Actions.STOP, Actions.PAUSE, Actions.RESUME, Actions.TOGGLE_DRAW, Actions.TOGGLE_FACECAM, Actions.TOGGLE_MIC -> {

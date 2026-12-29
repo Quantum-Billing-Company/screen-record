@@ -101,6 +101,7 @@ class RecorderService : LifecycleService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
+        Log.i(TAG, "command ${intent?.action}")
         when (intent?.action) {
             Actions.START_WITH_CONSENT -> startFromConsent(intent, screenshotOnly = false)
             Actions.SHOT_WITH_CONSENT -> startFromConsent(intent, screenshotOnly = true)
@@ -342,6 +343,7 @@ class RecorderService : LifecycleService() {
     private fun toggleDraw() {
         if (!canDrawOverlays(this)) return
         if (draw.isShowing) draw.hide() else draw.show()
+        Log.i(TAG, "draw overlay showing=${draw.isShowing}")
     }
 
     private fun toggleFacecam() {

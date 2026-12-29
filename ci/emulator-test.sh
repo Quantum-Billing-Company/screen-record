@@ -46,7 +46,7 @@ for L in en ar; do
   sleep 3
   main; shot "$L-03-recording" 2
   adb shell input keyevent KEYCODE_HOME
-  sleep 1
+  sleep 3
   # Open the floating button (it starts on the left, a third of the way down).
   adb shell input tap 45 $((H/3 - 15))
   shot "$L-04-bubble" 1.5
@@ -97,7 +97,7 @@ echo "recordings found: $COUNT"
 ls "$OUT"/media/pictures/*.png > /dev/null 2>&1 || { echo "no screenshot saved"; FAIL=1; }
 
 adb logcat -d > "$OUT/logcat.txt"
-APP_PID_LINES=$(grep -E "QRec|RecorderService|quantumbilling|AndroidRuntime: (FATAL|Process)|E AndroidRuntime" "$OUT/logcat.txt" | grep -v "cmd locale" | tail -300)
+APP_PID_LINES=$(grep -E "QRec|RecorderService|InputDispatcher.*(untrusted|blocked)|quantumbilling|AndroidRuntime: (FATAL|Process)|E AndroidRuntime" "$OUT/logcat.txt" | grep -v "cmd locale" | tail -300)
 echo "$APP_PID_LINES" > "$OUT/screenshots/../app-log.txt"
 grep -E "QRecCore|RecorderService|AndroidRuntime" "$OUT/logcat.txt" | tail -80
 exit $FAIL

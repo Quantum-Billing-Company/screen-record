@@ -463,7 +463,7 @@ fn video_loop(codec: Arc<Codec>, shared: Arc<Shared>) {
         }
         if shared.stopping.load(Ordering::Relaxed) {
             let t = *stop_seen.get_or_insert_with(now_us);
-            if now_us() - t > 3_000_000 {
+            if now_us() - t > 2_000_000 {
                 warn("video encoder did not finish in time");
                 break;
             }
