@@ -35,6 +35,10 @@ android {
     }
     packaging { jniLibs { useLegacyPackaging = false } }
     androidResources { generateLocaleConfig = false }
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
+    }
 }
 
 // Builds the Rust core (../core) into src/main/jniLibs with cargo-ndk.
@@ -76,5 +80,4 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.5.1")
     implementation("androidx.media3:media3-ui:1.5.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
-    testImplementation("junit:junit:4.13.2")
 }

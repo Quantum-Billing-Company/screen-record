@@ -53,7 +53,7 @@
 
         <activity
             android:name=".ui.EditorActivity"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/editor_title" />
 
         <!-- Handles app shortcuts, the tile and the floating button: asks for screen capture consent. -->

@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Installs the APK on a running emulator, makes real recordings through the
+# app's own shortcuts, checks the files with ffprobe and saves screenshots of
+# every screen in English and Arabic.
+set -u
+APK="$1"
+OUT="${2:-ci-out}"
+PKG=com.quantumbilling.screenrecorder
+ACT=com.quantumbilling.screenrecorder.action
+mkdir -p "$OUT/screenshots" "$OUT/media"
+FAIL=0
+
+adb wait-for-device
+adb install -r -g "$APK"
+adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
+adb shell appops set $PKG PROJECT_MEDIA allow
+adb shell settings put system screen_off_timeout 1800000
+adb shell svc power stayon true
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard || true
+
+read -r W H < <(adb shell wm size | tail -1 | sed 's/.*: //; s/x/ /')
+echo "screen ${W}x${H}"
+
+shot() { sleep "${2:-2}"; adb exec-out screencap -p > "$OUT/screenshots/$1.png"; echo "shot $1"; }
+main() { adb shell am start -W -n $PKG/.ui.MainActivity "$@" > /dev/null; }
+capture() { adb shell am start -n $PKG/.record.CaptureRequestActivity -a "$ACT.$1" > /dev/null; }
+
+latest_video_id() {
+  adb shell content query --uri content://media/external/video/media --projection _id:_display_name --sort "_id DESC" \
+    | grep -m1 'QuantumRecorder\|Screen_\|Trim_' | sed -n 's/.*_id=\([0-9]*\).*/\1/p'
+}
+
+for L in en ar; do
+  adb shell cmd locale set-app-locales $PKG --locales $L
+  adb shell am force-stop $PKG
+  main; shot "$L-01-home" 3
+  main --es tab settings; shot "$L-05-settings"
+  adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; shot "$L-06-settings-more" 1
+  main --es tab about; shot "$L-07-about"
+
+  # Recording with the 3 second countdown (default setting).
+  main
+  capture RECORD
+  shot "$L-02-countdown" 1.5
+  sleep 3
+  main; shot "$L-03-recording" 2
+  adb shell input keyevent KEYCODE_HOME
+  sleep 1
+  # Open the floating button (it starts on the left, a third of the way down).
+  adb shell input tap 60 $((H/3 + 40))
+  shot "$L-04-bubble" 1.5
+  adb shell input tap 60 $((H/3 + 40))
+  capture TOGGLE_DRAW
+  sleep 1
+  adb shell input swipe $((W/4)) $((H/2)) $((W*3/4)) $((H/2 + 200)) 600
+  adb shell input swipe $((W/4)) $((H/2 + 200)) $((W*3/4)) $((H/2)) 600
+  shot "$L-08-drawing" 1
+  capture TOGGLE_DRAW
+  capture SCREENSHOT          # screenshot while recording
+  sleep 2
+  capture PAUSE; sleep 3; capture RESUME; sleep 3
+  capture STOP
+  sleep 5
+  main --es tab library; shot "$L-09-library" 3
+  ID=$(latest_video_id)
+  echo "latest video id: $ID"
+  if [ -n "$ID" ]; then
+    adb shell am start -W -n $PKG/.ui.EditorActivity -d "content://media/external/video/media/$ID" > /dev/null
+    shot "$L-10-editor" 3
+  fi
+done
+
+# A recording without countdown, shorter, to test the shortcut.
+capture RECORD_NOW; sleep 4; capture STOP; sleep 4
+
+adb shell ls -l /sdcard/Movies/QuantumRecorder/ /sdcard/Pictures/QuantumRecorder/ || true
+adb pull /sdcard/Movies/QuantumRecorder "$OUT/media/" > /dev/null || true
+adb pull /sdcard/Pictures/QuantumRecorder "$OUT/media/pictures" > /dev/null || true
+
+COUNT=0
+for f in "$OUT"/media/QuantumRecorder/*.mp4 "$OUT"/media/*.mp4; do
+  [ -f "$f" ] || continue
+  COUNT=$((COUNT + 1))
+  echo "== $f"
+  ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,sample_rate,channels -of compact "$f" | tee -a "$OUT/ffprobe.txt"
+  D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f" | cut -d. -f1)
+  if [ "${D:-0}" -lt 2 ]; then echo "too short: $f"; FAIL=1; fi
+  # Decode the whole file to catch broken frames.
+  if ! ffmpeg -v error -i "$f" -f null - 2> "$OUT/decode-$(basename "$f").txt"; then echo "decode failed: $f"; FAIL=1; fi
+  [ -s "$OUT/decode-$(basename "$f").txt" ] && { echo "decoder warnings in $f:"; head -5 "$OUT/decode-$(basename "$f").txt"; }
+done
+echo "recordings found: $COUNT"
+[ "$COUNT" -ge 3 ] || FAIL=1
+ls "$OUT"/media/pictures/*.png > /dev/null 2>&1 || { echo "no screenshot saved"; FAIL=1; }
+
+adb logcat -d > "$OUT/logcat.txt"
+grep -E "QRecCore|RecorderService|AndroidRuntime" "$OUT/logcat.txt" | tail -80
+exit $FAIL

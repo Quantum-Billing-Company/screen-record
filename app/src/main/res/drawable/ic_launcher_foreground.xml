@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Phone outline -->
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4"
+        android:pathData="M42,30h24a6,6 0,0 1,6 6v36a6,6 0,0 1,-6 6h-24a6,6 0,0 1,-6 -6v-36a6,6 0,0 1,6 -6z" />
+    <!-- Recording ring and dot -->
+    <path android:fillColor="#00000000" android:strokeColor="#FFF5B942" android:strokeWidth="2.5"
+        android:pathData="M54,42a12,12 0,1 0,0 24a12,12 0,1 0,0 -24z" />
+    <path android:fillColor="#FFE53935" android:pathData="M54,46a8,8 0,1 0,0 16a8,8 0,1 0,0 -16z" />
+</vector>
