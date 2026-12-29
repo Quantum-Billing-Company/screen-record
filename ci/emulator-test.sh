@@ -94,6 +94,32 @@ done
 # A recording without countdown, shorter, to test the shortcut.
 capture RECORD_NOW; sleep 4; capture STOP; sleep 4
 
+# Demo video for Google Play's foreground service declaration: a recording
+# with the microphone and the camera bubble, the recording notification,
+# then stop and the saved video. adb screenrecord films the whole flow.
+adb shell cmd locale set-app-locales $PKG --locales en
+adb shell am force-stop $PKG
+cat > "$OUT/demo-settings.xml" <<'XML'
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map><string name="audio">BOTH</string><boolean name="facecam" value="true" /></map>
+XML
+adb push "$OUT/demo-settings.xml" /data/local/tmp/demo-settings.xml > /dev/null
+adb shell chmod 644 /data/local/tmp/demo-settings.xml
+adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs && cat /data/local/tmp/demo-settings.xml > shared_prefs/settings.xml'" || echo "could not preset the demo settings"
+adb shell screenrecord --bit-rate 6000000 --time-limit 120 /sdcard/fgs-demo.mp4 &
+SR=$!
+sleep 2
+main; sleep 4
+capture RECORD; sleep 8
+adb shell cmd statusbar expand-notifications; sleep 5
+adb shell cmd statusbar collapse; sleep 1
+adb shell input keyevent KEYCODE_HOME; sleep 5
+capture STOP; sleep 4
+main --es tab library; sleep 4
+adb shell pkill -INT screenrecord || true
+wait $SR 2>/dev/null; sleep 2
+adb pull /sdcard/fgs-demo.mp4 "$OUT/fgs-demo.mp4" > /dev/null && ls -l "$OUT/fgs-demo.mp4" || echo "no demo video"
+
 adb shell ls -l /sdcard/Movies/QuantumRecorder/ /sdcard/Pictures/QuantumRecorder/ || true
 adb pull /sdcard/Movies/QuantumRecorder "$OUT/media/" > /dev/null || true
 adb pull /sdcard/Pictures/QuantumRecorder "$OUT/media/pictures" > /dev/null || true
