@@ -100,7 +100,7 @@ jobs:
         run: |
           [ -d ci-out/screenshots ] || exit 0
           mkdir -p /tmp/results && cp -r ci-out/screenshots /tmp/results/
-          cp ci-out/ffprobe.txt /tmp/results/ 2>/dev/null || true
+          cp ci-out/ffprobe.txt ci-out/app-log.txt /tmp/results/ 2>/dev/null || true
           cd /tmp/results
           git init -q -b ci-results
           git config user.name "github-actions[bot]"

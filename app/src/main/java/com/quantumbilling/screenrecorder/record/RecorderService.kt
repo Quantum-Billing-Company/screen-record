@@ -349,17 +349,29 @@ class RecorderService : LifecycleService() {
         if (facecam.isShowing) facecam.hide() else facecam.show()
     }
 
-    /** Points the VirtualDisplay at an ImageReader for one frame, then back. */
+    /**
+     * Points the VirtualDisplay at an ImageReader for one frame, then back.
+     * A VirtualDisplay only draws when the screen changes, so a tiny overlay
+     * is shown and removed to make sure a frame arrives.
+     */
     private fun takeScreenshotWhileRecording() {
         val vd = display ?: return
         lifecycleScope.launch {
-            bubble.setVisible(false)
-            delay(120)
             val w = readerW()
             val h = readerH()
             val reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2)
+            bubble.setVisible(false)
             vd.surface = reader.surface
-            val bmp = grab(reader, w, h)
+            var bmp: Bitmap? = null
+            for (attempt in 0 until 3) {
+                val pending = lifecycleScope.launch {
+                    delay(60)
+                    nudgeScreen()
+                }
+                bmp = grab(reader, w, h, timeoutMs = 1200)
+                pending.cancel()
+                if (bmp != null) break
+            }
             vd.surface = if (paused) null else encoderSurface
             reader.close()
             bubble.setVisible(true)
@@ -367,11 +379,23 @@ class RecorderService : LifecycleService() {
         }
     }
 
+    /** Adds and removes an almost invisible 2x2 px overlay so the screen redraws. */
+    private suspend fun nudgeScreen() {
+        if (!canDrawOverlays(this)) return
+        val wm = getSystemService(WindowManager::class.java)
+        val v = android.view.View(this).apply { setBackgroundColor(0x01000000) }
+        val p = com.quantumbilling.screenrecorder.overlay.overlayParams(2, 2, touchable = false)
+        if (runCatching { wm.addView(v, p) }.isSuccess) {
+            delay(80)
+            runCatching { wm.removeViewImmediate(v) }
+        }
+    }
+
     private fun readerW() = NativeCore.recorderConfig(handle)?.get(0) ?: videoW
     private fun readerH() = NativeCore.recorderConfig(handle)?.get(1) ?: videoH
 
-    private suspend fun grab(reader: ImageReader, w: Int, h: Int, skipFirst: Boolean = false): Bitmap? =
-        withTimeoutOrNull(2000) {
+    private suspend fun grab(reader: ImageReader, w: Int, h: Int, skipFirst: Boolean = false, timeoutMs: Long = 2000): Bitmap? =
+        withTimeoutOrNull(timeoutMs) {
             suspendCancellableCoroutine { cont ->
                 var skipped = !skipFirst
                 reader.setOnImageAvailableListener({ r ->
@@ -404,7 +428,14 @@ class RecorderService : LifecycleService() {
         val vd = runCatching {
             mp.createVirtualDisplay("QuantumShot", videoW, videoH, dpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, reader.surface, null, main)
         }.getOrNull()
-        val bmp = if (vd != null) grab(reader, videoW, videoH, skipFirst = true) else null
+        var bmp: Bitmap? = null
+        if (vd != null) {
+            for (attempt in 0 until 3) {
+                bmp = grab(reader, videoW, videoH, timeoutMs = 1200)
+                if (bmp != null) break
+                nudgeScreen()
+            }
+        }
         vd?.release()
         reader.close()
         saveShot(bmp)

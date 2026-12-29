@@ -44,6 +44,16 @@ class CaptureRequestActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        handle(intent, savedInstanceState == null)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handle(intent, true)
+    }
+
+    private fun handle(intent: Intent?, fresh: Boolean) {
         action = intent?.action ?: Actions.RECORD
         fromApp = intent?.getBooleanExtra(Actions.EXTRA_FROM_APP, false) ?: false
         when (action) {
@@ -58,7 +68,7 @@ class CaptureRequestActivity : ComponentActivity() {
                     finish()
                     return
                 }
-                if (savedInstanceState == null) requestNeeded()
+                if (fresh) requestNeeded()
             }
             else -> finish()
         }

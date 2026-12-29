@@ -42,17 +42,17 @@ for L in en ar; do
   # Recording with the 3 second countdown (default setting).
   main
   capture RECORD
-  shot "$L-02-countdown" 1.5
+  shot "$L-02-countdown" 2.5
   sleep 3
   main; shot "$L-03-recording" 2
   adb shell input keyevent KEYCODE_HOME
   sleep 1
   # Open the floating button (it starts on the left, a third of the way down).
-  adb shell input tap 60 $((H/3 + 40))
+  adb shell input tap 45 $((H/3 - 15))
   shot "$L-04-bubble" 1.5
-  adb shell input tap 60 $((H/3 + 40))
+  adb shell input tap 45 $((H/3 - 15))
   capture TOGGLE_DRAW
-  sleep 1
+  sleep 2
   adb shell input swipe $((W/4)) $((H/2)) $((W*3/4)) $((H/2 + 200)) 600
   adb shell input swipe $((W/4)) $((H/2 + 200)) $((W*3/4)) $((H/2)) 600
   shot "$L-08-drawing" 1
@@ -97,5 +97,7 @@ echo "recordings found: $COUNT"
 ls "$OUT"/media/pictures/*.png > /dev/null 2>&1 || { echo "no screenshot saved"; FAIL=1; }
 
 adb logcat -d > "$OUT/logcat.txt"
+APP_PID_LINES=$(grep -E "QRec|RecorderService|quantumbilling|AndroidRuntime: (FATAL|Process)|E AndroidRuntime" "$OUT/logcat.txt" | grep -v "cmd locale" | tail -300)
+echo "$APP_PID_LINES" > "$OUT/screenshots/../app-log.txt"
 grep -E "QRecCore|RecorderService|AndroidRuntime" "$OUT/logcat.txt" | tail -80
 exit $FAIL

@@ -94,6 +94,7 @@ class DrawOverlay(private val ctx: Context, private val onClosed: () -> Unit) {
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(e: MotionEvent): Boolean {
+            if (e.actionMasked != MotionEvent.ACTION_MOVE) android.util.Log.d("QRecDraw", "touch ${e.actionMasked} at ${e.x},${e.y}")
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
