@@ -1,0 +1,20 @@
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+app/src/main/jniLibs/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Rust
+core/target/
+
+# OS
+.DS_Store
