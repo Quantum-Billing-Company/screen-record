@@ -108,6 +108,8 @@ fun HomeScreen(modifier: Modifier, onOpenLibrary: () -> Unit) {
             RecState.Idle -> IdleCard(ctx)
         }
 
+        if (!s.tileAdded && state is RecState.Idle) TileCard(ctx)
+
         SummaryCard(ctx)
 
         Card(Modifier.fillMaxWidth()) {
@@ -151,8 +153,6 @@ fun HomeScreen(modifier: Modifier, onOpenLibrary: () -> Unit) {
                 }
             }
         }
-
-        if (!s.tileAdded) TileCard(ctx)
 
         if (!overlayOk) PermissionCard(R.string.perm_overlay_title, R.string.perm_overlay_text) {
             ctx.startActivity(Intent(AndroidSettings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName)))
