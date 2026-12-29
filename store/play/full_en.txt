@@ -1,0 +1,36 @@
+Quantum Screen Recorder records your phone's screen in one tap, with the phone's sound, your voice, or both. It is free, with no ads, no watermark and no account, and every video stays on your phone. Arabic and English.
+
+RECORDING
+• Screen size, 1440p, 1080p, 720p, 480p or 360p, at 15 to 90 frames per second
+• Automatic or fixed quality, H.264 or H.265 for smaller files
+• Portrait, landscape or follow the screen
+• Pause and resume as often as you like; the paused time is left out of the video
+
+SOUND
+• Phone sound (Android 10 and later), microphone, or both mixed together
+• Mic volume setting, and mute the mic mid-recording
+• AAC sound from 64 to 256 kbps
+
+COUNTDOWN AND CONTROLS
+• Countdown of 3, 5 or 10 seconds, or none; tap to start right away or cancel
+• Floating button with the timer: stop, pause, screenshot, draw, camera and mic
+• Controls in the notification
+• Quick Settings tile to start and stop from anywhere
+• App shortcuts: long-press the icon for Record, Record now, Screenshot and Library
+• Shake the phone to stop, or stop when the screen turns off
+
+WHILE YOU RECORD
+• Draw on the screen in six colours, with undo and clear
+• Round camera bubble you can drag, resize and switch between cameras
+• Screenshots at any moment, even while recording
+• Show your taps (one-time setup)
+
+LIBRARY AND EDITOR
+• All videos and screenshots with play, share, rename and delete
+• Trim a clip into a new copy in a moment, with no quality loss
+• Turn any part into an animated GIF
+
+PRIVATE
+Recordings are saved in Movies/QuantumRecorder and screenshots in Pictures/QuantumRecorder on your phone. Nothing is uploaded.
+
+A free app from Quantum Billing, the business system for invoices, accounting and real estate: quantum-billing.com

@@ -10,6 +10,11 @@ floating windows, the Quick Settings tile and the screens.
 Recordings stay on the phone (Movies/QuantumRecorder, screenshots and GIFs in
 Pictures/QuantumRecorder). Nothing is uploaded.
 
+Website: https://quantum-billing-company.github.io/public/screen-recorder/ (source in the
+`screen-recorder/` folder of Quantum-Billing-Company/public), privacy policy at
+`/screen-recorder/privacy.html`. Google Play listing text, icon, feature graphics and
+1080x1920 screenshots in English and Arabic are in `store/play/`.
+
 ## Screenshots
 
 Taken by CI on an Android 13 emulator (`docs/screenshots/`, all screens in English and Arabic).
@@ -95,6 +100,7 @@ core/                 Rust engine (libqrec_core.so)
 app/                  Kotlin app (Jetpack Compose)
 ci/emulator-test.sh   end-to-end test on an emulator
 docs/screenshots/     screenshots from CI
+store/play/           Google Play listing: titles, descriptions, icon, feature graphics, screenshots
 ```
 
 Requires Android 8.0 (API 26) or newer; phone sound needs Android 10.
