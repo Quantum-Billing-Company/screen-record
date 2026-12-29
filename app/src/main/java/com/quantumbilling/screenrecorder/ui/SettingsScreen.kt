@@ -107,6 +107,13 @@ fun SettingsScreen(modifier: Modifier, onAbout: () -> Unit) {
             if (v && ContextCompat.checkSelfPermission(ctx, Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) touchesHelp = true
         }
         Toggle(R.string.set_facecam, s.facecam, note = stringResource(R.string.facecam_hint)) { v -> set { it.copy(facecam = v) } }
+        Column(Modifier.fillMaxWidth().clickable {
+            if (Build.VERSION.SDK_INT >= 33) requestAddTile(ctx) else set { it.copy(tileAdded = false) }
+        }.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Text(stringResource(R.string.tile_card_title), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(if (Build.VERSION.SDK_INT >= 33) R.string.tile_card_text else R.string.tile_card_manual),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
 
         Section(R.string.section_app)
         Choice(R.string.set_language, s.language, listOf("" to stringResource(R.string.lang_system), "en" to "English", "ar" to "العربية")) { v ->

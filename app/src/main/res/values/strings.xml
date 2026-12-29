@@ -138,4 +138,9 @@
     <string name="open_website">Visit quantum-billing.com</string>
     <string name="tile_recording">Recording</string>
     <string name="shake_hint">Shake firmly twice to stop.</string>
+    <string name="tile_card_title">Add the Screen record tile</string>
+    <string name="tile_card_text">Start and stop recording from the panel you pull down from the top of the screen.</string>
+    <string name="tile_card_manual">Pull the notification panel down twice, tap the pencil (Edit) button, then drag the Screen record tile into your tiles.</string>
+    <string name="tile_card_add">Add tile</string>
+    <string name="tile_card_hide">Not now</string>
 </resources>

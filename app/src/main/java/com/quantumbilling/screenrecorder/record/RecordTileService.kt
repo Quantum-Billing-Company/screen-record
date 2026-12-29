@@ -17,8 +17,16 @@ import kotlinx.coroutines.launch
 class RecordTileService : TileService() {
     private var job: Job? = null
 
+    override fun onTileAdded() {
+        super.onTileAdded()
+        com.quantumbilling.screenrecorder.data.Prefs.update(this) { it.copy(tileAdded = true) }
+    }
+
     override fun onStartListening() {
         super.onStartListening()
+        if (!com.quantumbilling.screenrecorder.data.Prefs.get(this).tileAdded) {
+            com.quantumbilling.screenrecorder.data.Prefs.update(this) { it.copy(tileAdded = true) }
+        }
         job = CoroutineScope(Dispatchers.Main).launch {
             RecorderState.state.collect { refresh(it) }
         }

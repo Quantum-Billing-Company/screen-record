@@ -26,6 +26,16 @@ shot() { sleep "${2:-2}"; adb exec-out screencap -p > "$OUT/screenshots/$1.png";
 main() { adb shell am start -W -n $PKG/.ui.MainActivity "$@" > /dev/null; }
 capture() { adb shell am start -n $PKG/.record.CaptureRequestActivity -a "$ACT.$1" > /dev/null; }
 
+# Taps the first on-screen element whose text matches $1 (uses uiautomator).
+tap_text() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  local b
+  b=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -m1 "text=\"$1\"" | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')
+  [ -n "$b" ] || { echo "no element with text $1"; return 1; }
+  set -- $b
+  adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+}
+
 latest_video_id() {
   adb shell content query --uri content://media/external/video/media --projection _id:_display_name > "$OUT/video-query.txt" 2>&1
   tr -d '\r' < "$OUT/video-query.txt" | grep 'Screen_' | sed -n 's/.*[ ,]_id=\([0-9][0-9]*\).*/\1/p' | sort -n | tail -1
@@ -35,6 +45,16 @@ for L in en ar; do
   adb shell cmd locale set-app-locales $PKG --locales $L
   adb shell am force-stop $PKG
   main; shot "$L-01-home" 3
+  if [ "$L" = en ]; then
+    # Android 13 prompt to add the Quick Settings tile from the home screen card.
+    if tap_text "Add tile"; then
+      shot "$L-11-add-tile" 2
+      tap_text "Add tile" || adb shell input keyevent KEYCODE_BACK
+      sleep 2
+      adb shell cmd statusbar expand-settings; shot "$L-12-quick-settings" 2
+      adb shell cmd statusbar collapse
+    fi
+  fi
   main --es tab settings; shot "$L-05-settings"
   adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300; shot "$L-06-settings-more" 1
   main --es tab about; shot "$L-07-about"

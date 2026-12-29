@@ -31,6 +31,8 @@ data class Settings(
     val facecam: Boolean = false,
     /** "", "en" or "ar". */
     val language: String = "",
+    /** The Quick Settings tile was added, or the user hid the prompt. */
+    val tileAdded: Boolean = false,
 )
 
 /** Settings stored in SharedPreferences and shared as a StateFlow. */
@@ -66,6 +68,7 @@ object Prefs {
                 showTouches = p.getBoolean("touches", d.showTouches),
                 facecam = p.getBoolean("facecam", d.facecam),
                 language = p.getString("language", d.language) ?: "",
+                tileAdded = p.getBoolean("tile_added", d.tileAdded),
             )
             loaded = true
         }
@@ -92,6 +95,7 @@ object Prefs {
             .putBoolean("touches", s.showTouches)
             .putBoolean("facecam", s.facecam)
             .putString("language", s.language)
+            .putBoolean("tile_added", s.tileAdded)
             .apply()
     }
 }

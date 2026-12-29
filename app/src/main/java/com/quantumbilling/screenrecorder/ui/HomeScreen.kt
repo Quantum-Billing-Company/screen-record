@@ -152,6 +152,8 @@ fun HomeScreen(modifier: Modifier, onOpenLibrary: () -> Unit) {
             }
         }
 
+        if (!s.tileAdded) TileCard(ctx)
+
         if (!overlayOk) PermissionCard(R.string.perm_overlay_title, R.string.perm_overlay_text) {
             ctx.startActivity(Intent(AndroidSettings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName)))
         }
@@ -263,6 +265,47 @@ private fun SummaryCard(ctx: Context) {
             )
             Text("${if (s.hevc) "H.265" else "H.264"} · $audioLabel", style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.est_size, "%.0f".format(mb)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/**
+ * Asks Android to add the Screen record tile to Quick Settings (Android 13+:
+ * one system prompt), or shows how to add it by hand on older versions.
+ */
+@Composable
+private fun TileCard(ctx: Context) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.tile_card_title), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(if (Build.VERSION.SDK_INT >= 33) R.string.tile_card_text else R.string.tile_card_manual),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (Build.VERSION.SDK_INT >= 33) {
+                    Button(onClick = { requestAddTile(ctx) }) { Text(stringResource(R.string.tile_card_add)) }
+                }
+                OutlinedButton(onClick = { Prefs.update(ctx) { it.copy(tileAdded = true) } }) {
+                    Text(stringResource(if (Build.VERSION.SDK_INT >= 33) R.string.tile_card_hide else R.string.ok))
+                }
+            }
+        }
+    }
+}
+
+fun requestAddTile(ctx: Context) {
+    if (Build.VERSION.SDK_INT < 33) return
+    val sbm = ctx.getSystemService(android.app.StatusBarManager::class.java) ?: return
+    val component = android.content.ComponentName(ctx, com.quantumbilling.screenrecorder.record.RecordTileService::class.java)
+    val icon = android.graphics.drawable.Icon.createWithResource(ctx, R.drawable.ic_tile)
+    runCatching {
+        sbm.requestAddTileService(component, ctx.getString(R.string.tile_label), icon, ContextCompat.getMainExecutor(ctx)) { result ->
+            if (result == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+                result == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
+            ) {
+                Prefs.update(ctx) { it.copy(tileAdded = true) }
+            }
         }
     }
 }

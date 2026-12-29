@@ -137,4 +137,9 @@
     <string name="open_website">زيارة quantum-billing.com</string>
     <string name="tile_recording">جارٍ التسجيل</string>
     <string name="shake_hint">هزّ الهاتف بقوة مرتين للإيقاف.</string>
+    <string name="tile_card_title">أضف مربع تسجيل الشاشة</string>
+    <string name="tile_card_text">ابدأ التسجيل وأوقفه من اللوحة التي تسحبها من أعلى الشاشة.</string>
+    <string name="tile_card_manual">اسحب لوحة الإشعارات للأسفل مرتين، واضغط زر القلم (تعديل)، ثم اسحب مربع تسجيل الشاشة إلى مربعاتك.</string>
+    <string name="tile_card_add">إضافة المربع</string>
+    <string name="tile_card_hide">ليس الآن</string>
 </resources>
