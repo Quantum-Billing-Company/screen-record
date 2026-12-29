@@ -66,6 +66,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -93,3 +95,16 @@ jobs:
         with:
           name: emulator-results
           path: ci-out
+      - name: Publish screenshots to the ci-results branch
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          [ -d ci-out/screenshots ] || exit 0
+          mkdir -p /tmp/results && cp -r ci-out/screenshots /tmp/results/
+          cp ci-out/ffprobe.txt /tmp/results/ 2>/dev/null || true
+          cd /tmp/results
+          git init -q -b ci-results
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Emulator results for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-results

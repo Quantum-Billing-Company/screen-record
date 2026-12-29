@@ -27,8 +27,8 @@ main() { adb shell am start -W -n $PKG/.ui.MainActivity "$@" > /dev/null; }
 capture() { adb shell am start -n $PKG/.record.CaptureRequestActivity -a "$ACT.$1" > /dev/null; }
 
 latest_video_id() {
-  adb shell content query --uri content://media/external/video/media --projection _id:_display_name --sort "_id DESC" \
-    | grep -m1 'QuantumRecorder\|Screen_\|Trim_' | sed -n 's/.*_id=\([0-9]*\).*/\1/p'
+  adb shell content query --uri content://media/external/video/media --projection _id:_display_name > "$OUT/video-query.txt" 2>&1
+  tr -d '\r' < "$OUT/video-query.txt" | grep 'Screen_' | sed -n 's/.*[ ,]_id=\([0-9][0-9]*\).*/\1/p' | sort -n | tail -1
 }
 
 for L in en ar; do
@@ -64,7 +64,7 @@ for L in en ar; do
   sleep 5
   main --es tab library; shot "$L-09-library" 3
   ID=$(latest_video_id)
-  echo "latest video id: $ID"
+  echo "latest video id: $ID"; head -3 "$OUT/video-query.txt"
   if [ -n "$ID" ]; then
     adb shell am start -W -n $PKG/.ui.EditorActivity -d "content://media/external/video/media/$ID" > /dev/null
     shot "$L-10-editor" 3
@@ -87,7 +87,9 @@ for f in "$OUT"/media/QuantumRecorder/*.mp4 "$OUT"/media/*.mp4; do
   D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f" | cut -d. -f1)
   if [ "${D:-0}" -lt 2 ]; then echo "too short: $f"; FAIL=1; fi
   # Decode the whole file to catch broken frames.
-  if ! ffmpeg -v error -i "$f" -f null - 2> "$OUT/decode-$(basename "$f").txt"; then echo "decode failed: $f"; FAIL=1; fi
+  if ! ffmpeg -v error -i "$f" -fps_mode passthrough -f null - 2> "$OUT/decode-$(basename "$f").txt"; then echo "decode failed: $f"; FAIL=1; fi
+  # Frame timestamps must only go up.
+  ffprobe -v error -select_streams v:0 -show_entries frame=pts_time -of csv=p=0 "$f" | awk 'NR>1 && $1<=p {bad++} {p=$1} END {print "frames:", NR, "out of order:", bad+0; exit (bad>0)}' || FAIL=1
   [ -s "$OUT/decode-$(basename "$f").txt" ] && { echo "decoder warnings in $f:"; head -5 "$OUT/decode-$(basename "$f").txt"; }
 done
 echo "recordings found: $COUNT"
